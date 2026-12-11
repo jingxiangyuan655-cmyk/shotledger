@@ -116,7 +116,7 @@ fn summarize(csv : String, mode : String) -> Result[String, String] {
   let groups : Array[String] = []
   let entries : Array[Array[String]] = []
   let mins : Array[Int32] = []
-  let seen : Array[String] = []
+  let seen : Map[(String, String), Bool] = Map([])
   let mut total = 0
   let mut line = 1
   for raw in rows {
@@ -137,13 +137,11 @@ fn summarize(csv : String, mode : String) -> Result[String, String] {
     if n < 1 {
       return Err("记录 \{line}：分钟须为 1–1440 的整数")
     }
-    let identity = row[0] + "\u0001" + row[1]
-    for key in seen {
-      if key == identity {
-        return Err("记录 \{line}：同场次镜号重复")
-      }
+    let identity = (row[0], row[1])
+    if seen.contains(identity) {
+      return Err("记录 \{line}：同场次镜号重复")
     }
-    seen.push(identity)
+    seen[identity] = true
     let group = match mode {
       "scene" => row[0]
       "camera" => row[2]

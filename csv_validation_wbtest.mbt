@@ -25,3 +25,14 @@ test "blank lines are skipped but explicit quoted empty records are kept" {
     Err("记录 2：应有六列"),
   )
 }
+
+///|
+test "distinct scene and shot pairs never collide on separator characters" {
+  let header = "场次,镜号,机位,灯光,分钟,备注\n"
+  let csv = header +
+    "A,B\u0001C,侧面,窗光,20,\nA\u0001B,C,侧面,窗光,15,\n"
+  match summarize(csv, "camera") {
+    Ok(report) => assert_true(report.contains("侧面｜2 镜 · 35 分钟"))
+    Err(_) => assert_true(false)
+  }
+}
