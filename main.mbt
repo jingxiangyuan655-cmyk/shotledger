@@ -89,7 +89,11 @@ fn inline(value : String) -> String {
     if ch == '\n' || ch == '\r' {
       clean = clean + " "
     } else {
-      clean = clean + ch.to_string()
+      match ch {
+        '\\' | '`' | '*' | '_' | '[' | ']' | '<' | '>' | '#' | '!' | '|' | '~' | '&' =>
+          clean = clean + "\\" + ch.to_string()
+        _ => clean = clean + ch.to_string()
+      }
     }
   }
   clean
@@ -256,4 +260,10 @@ test "Reject invalid runtime estimate" {
   assert_eq(parse_minutes("9999999999"), -1)
   assert_eq(parse_minutes("2.5"), -1)
   assert_eq(parse_minutes("25"), 25)
+}
+
+
+///|
+test "Preserve literal Markdown in scene names and notes" {
+  assert_eq(inline("A_[取景] <灯>\n*重要*"), "A\\_\\[取景\\] \\<灯\\> \\*重要\\*")
 }
