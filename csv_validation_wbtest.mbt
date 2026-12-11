@@ -36,3 +36,15 @@ test "distinct scene and shot pairs never collide on separator characters" {
     Err(_) => assert_true(false)
   }
 }
+
+///|
+test "CSV quoting errors locate the logical record and field" {
+  assert_eq(
+    parse_csv("a,b\n甲,乙\n第3行,\"缺引号\n续行"),
+    Err("CSV 记录 3、列 2：存在未闭合引号"),
+  )
+  assert_eq(
+    parse_csv("a,b\n甲,\"正确引用\"多余"),
+    Err("CSV 记录 2、列 2：引号位置有误"),
+  )
+}

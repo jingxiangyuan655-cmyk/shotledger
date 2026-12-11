@@ -49,12 +49,16 @@ fn parse_csv(input : String) -> Result[Array[Array[String]], String] {
       continue
     }
     if mode == 2 || ch == '"' {
-      return Err("CSV 引号位置有误")
+      return Err(
+        "CSV 记录 \{rows.length() + 1}、列 \{row.length() + 1}：引号位置有误",
+      )
     }
     cell = cell + ch.to_string()
   }
   if mode == 1 {
-    return Err("CSV 存在未闭合引号")
+    return Err(
+      "CSV 记录 \{rows.length() + 1}、列 \{row.length() + 1}：存在未闭合引号",
+    )
   }
   if cell != "" || row.length() > 0 || mode == 2 {
     row.push(cell)
