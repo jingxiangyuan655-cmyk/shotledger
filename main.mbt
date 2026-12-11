@@ -179,6 +179,10 @@ fn summarize(csv : String, mode : String) -> Result[String, String] {
 }
 
 ///|
+extern "js" fn cli_help_requested() -> Bool =
+  #| () => process.argv[2] === "--help" || process.argv[2] === "-h"
+
+///|
 extern "js" fn cli_mode() -> String =
   #| () => process.argv[3] || "scene"
 
@@ -192,6 +196,11 @@ extern "js" fn cli_fail(message : String) -> Unit =
 
 ///|
 fn main {
+  if cli_help_requested() {
+    println("用法：moon run . --target js -- <分镜.csv> [scene|camera|light]")
+    println("scene = 按场次（默认）；camera = 按机位；light = 按灯光")
+    return
+  }
   match summarize(cli_input(), cli_mode()) {
     Ok(report) => println(report)
     Err(message) => cli_fail(message)
