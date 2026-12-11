@@ -31,11 +31,12 @@ fn parse_csv(input : String) -> Result[Array[Array[String]], String] {
       continue
     }
     if ch == ',' || ch == '\n' || ch == '\r' {
+      let quoted = mode == 2
       row.push(cell)
       cell = ""
       mode = 0
       if ch != ',' {
-        if row.length() != 1 || row[0] != "" {
+        if row.length() != 1 || row[0] != "" || quoted {
           rows.push(row)
         }
         row = []

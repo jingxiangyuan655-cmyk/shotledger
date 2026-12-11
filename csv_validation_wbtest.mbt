@@ -15,3 +15,13 @@ test "required field containing only whitespace is invalid" {
     Err("记录 2：场次、镜号、机位及灯光不能为空"),
   )
 }
+
+///|
+test "blank lines are skipped but explicit quoted empty records are kept" {
+  assert_eq(parse_csv("a\n\n\"\"\r\n"), Ok([["a"], [""]]))
+  assert_eq(parse_csv("a\n\"\""), Ok([["a"], [""]]))
+  assert_eq(
+    summarize("场次,镜号,机位,灯光,分钟,备注\n\"\"\n", "scene"),
+    Err("记录 2：应有六列"),
+  )
+}
