@@ -109,7 +109,7 @@ fn summarize(csv : String, mode : String) -> Result[String, String] {
     return Err("请提供表头和至少一个镜头")
   }
   let expected = ["场次", "镜号", "机位", "灯光", "分钟", "备注"]
-  if rows[0] != expected {
+  if rows[0].map(value => value.trim().to_owned()) != expected {
     return Err("表头须为：场次,镜号,机位,灯光,分钟,备注")
   }
   let groups : Array[String] = []
@@ -118,14 +118,15 @@ fn summarize(csv : String, mode : String) -> Result[String, String] {
   let seen : Array[String] = []
   let mut total = 0
   let mut line = 1
-  for row in rows {
+  for raw in rows {
     if line == 1 {
       line = line + 1
       continue
     }
-    if row.length() != 6 {
+    if raw.length() != 6 {
       return Err("记录 \{line}：应有六列")
     }
+    let row = raw.map(value => value.trim().to_owned())
     if row[0] == "" || row[1] == "" || row[2] == "" || row[3] == "" {
       return Err(
         "记录 \{line}：场次、镜号、机位及灯光不能为空",
@@ -163,7 +164,7 @@ fn summarize(csv : String, mode : String) -> Result[String, String] {
       entries.push([])
       mins.push(0)
     }
-    let note = if row[5] == "" { "" } else { "｜备注：" + inline(row[5]) }
+    let note = if row[5] == "" { "" } else { "｜备注：" + inline(raw[5]) }
     entries[slot].push(
       "- \{inline(row[0])} / \{inline(row[1])}｜机位：\{inline(row[2])}｜灯光：\{inline(row[3])}｜\{n} 分钟\{note}\n",
     )

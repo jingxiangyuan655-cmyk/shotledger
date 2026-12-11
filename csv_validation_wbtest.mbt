@@ -1,0 +1,17 @@
+///|
+test "trim spaces around structured spreadsheet fields" {
+  let csv = " 场次 ,镜号,机位,灯光,分钟,备注\n A , 1 , 侧面 , 窗光 , 20 ,备注\n"
+  match summarize(csv, "camera") {
+    Ok(report) => assert_true(report.contains("侧面｜1 镜 · 20 分钟"))
+    Err(_) => assert_true(false)
+  }
+}
+
+///|
+test "required field containing only whitespace is invalid" {
+  let header = "场次,镜号,机位,灯光,分钟,备注\n"
+  assert_eq(
+    summarize(header + "A,1,   ,窗光,20,\n", "scene"),
+    Err("记录 2：场次、镜号、机位及灯光不能为空"),
+  )
+}
