@@ -188,7 +188,14 @@ extern "js" fn cli_mode() -> String =
 
 ///|
 extern "js" fn cli_input() -> String =
-  #| () => require("node:fs").readFileSync(process.argv[2] || 0, "utf8")
+  #| () => {
+  #|   const filename = process.argv[2];
+  #|   try {
+  #|     return "\u0000" + require("node:fs").readFileSync(!filename || filename === "-" ? 0 : filename, "utf8");
+  #|   } catch (error) {
+  #|     return "无法读取 CSV：" + (filename || "标准输入") + "（" + (error.code || "读取失败") + "）";
+  #|   }
+  #| }
 
 ///|
 extern "js" fn cli_fail(message : String) -> Unit =
@@ -197,11 +204,16 @@ extern "js" fn cli_fail(message : String) -> Unit =
 ///|
 fn main {
   if cli_help_requested() {
-    println("用法：moon run . --target js -- <分镜.csv> [scene|camera|light]")
+    println("用法：moon run . --target js -- <分镜.csv|-> [scene|camera|light]")
     println("scene = 按场次（默认）；camera = 按机位；light = 按灯光")
     return
   }
-  match summarize(cli_input(), cli_mode()) {
+  let input = cli_input()
+  if !input.has_prefix("\u0000") {
+    cli_fail(input)
+    return
+  }
+  match summarize(input[1:].to_owned(), cli_mode()) {
     Ok(report) => println(report)
     Err(message) => cli_fail(message)
   }
